@@ -111,9 +111,9 @@ details .field{margin-top:9px}
 </style>
 </head>
 <body><main>
-<div class="page-header"><h1>逆再生音声 実験室</h1><span class="version" aria-label="バージョン">ver.4.5</span></div>
+<div class="page-header"><h1>逆再生音声 実験室</h1><span class="version" aria-label="バージョン">ver.4.6</span></div>
 <div class="group"><label for="word">読み上げる言葉（「、」で複数指定）</label><input id="word" type="text" value="" autocomplete="off" spellcheck="false" placeholder="例：あめ、いす、アイス"><div id="textReverse" class="transform" aria-live="polite"></div>
-<div class="random-controls"><label class="auto-choice"><input type="checkbox" id="autoWords" checked> 毎回10語を自動で選ぶ</label><button id="shuffleWords" class="quiet small-btn" type="button">10語を入れ替え</button></div>
+<button id="phoneticSet" class="quiet small-btn" type="button">音韻別の固定検証語を設定</button><div class="random-controls"><label class="auto-choice"><input type="checkbox" id="autoWords" checked> 毎回10語を自動で選ぶ</label><button id="shuffleWords" class="quiet small-btn" type="button">10語を入れ替え</button></div>
 <div class="small" id="randomInfo">音の種類が偏らない10語を自動選択。3話者・標準発音が初期設定。発音比較は任意で追加できます。結果は端末に保存しません。</div>
 <div class="compact-label space"><label>VOICEVOXの話者（複数選択可）</label><span id="speakerCount" class="small"></span></div>
 <div id="speakerGrid" class="speaker-grid" role="group" aria-label="話者を選択">
@@ -130,10 +130,10 @@ details .field{margin-top:9px}
 <div class="preset-note">標準を基準に、語尾母音延長・高速1.1倍を比較します。高速化は音程も変化します。話者間一致率は正答率ではありません。</div><div class="actions"><button id="selectThreePresets" class="quiet small-btn" type="button">3発音をまとめて選択</button><button id="selectNormalPreset" class="quiet small-btn" type="button">標準だけに戻す</button></div>
 </details>
 <div class="compact-label space"><label for="depth">解析方法</label></div>
-<select id="depth"><option value="adaptive" selected>自動高速（3条件が一致したら終了・不一致なら7条件）</option><option value="quick">通常のみ（最速・1条件）</option><option value="full">全7条件（詳細比較・従来どおり）</option></select>
+<select id="depth"><option value="adaptive" selected>自動高速（3条件が一致したら終了・不一致なら7条件）</option><option value="quick">通常のみ（最速・1条件）</option><option value="full">全7条件（詳細比較・従来どおり）</option><option value="extended">拡張検証（全加工条件）</option></select>
 <div class="preset-note">自動高速はAI推定が3条件で完全一致した場合に残り4条件を省略します。一致は正解率ではありません。全条件の比較には「全7条件」を選択してください。</div>
 <div class="batch-controls"><button id="start" class="primary">まとめて実験する</button><button id="stop" class="quiet stop hide" type="button">中止</button></div><div id="status" class="status" role="status" aria-live="polite"></div></div>
-<section id="multiReport" class="section hide" aria-label="単語別の解析結果"><div class="compact-label"><label>単語別の結果</label><button id="copyAllWords" class="outline small-btn" type="button" disabled>全体要約をコピー</button><button id="retryFailed" class="quiet small-btn hide" type="button">失敗分だけ再実行</button><button id="copyErrors" class="quiet small-btn hide" type="button">失敗理由をコピー</button></div><div id="copySummaryInfo" class="small">全体傾向を1回でコピーできます。話者別の詳細要約は下の「長い詳細結果」からコピーできます。</div><details id="fullCopyDetails" class="advanced-details"><summary>長い詳細結果をコピーする（任意）</summary><button id="copyGroupWords" class="quiet small-btn" type="button" disabled>話者別要約をコピー</button><button id="copyFullWords" class="quiet small-btn" type="button" disabled>全条件の詳細をコピー</button><div class="small">話者別要約は約3,000文字ずつ分割。全条件の詳細はさらに長文です。通常は「全体要約をコピー」を使ってください。</div></details><div id="multiStatus" class="small"></div><div class="actions"><button id="waveBatch" class="quiet small-btn" type="button" disabled>波形比較を異なる6単語で実験</button><button id="copyWave" class="outline small-btn" type="button" disabled>波形比較結果をコピー</button></div><div id="waveBatchInfo" class="small">異なる単語を優先。候補音声の合成を最大2件並列で先読みし、同じ候補は再利用します。単独子音の補完仮説は別集計。</div><div id="errorSummary" class="status error" aria-live="polite"></div><details id="crossVoiceDetails"><summary>話者・解析条件の比較まとめ</summary><div id="crossVoiceSummary"></div></details><div id="multiResults" class="multi-list"></div><button id="moreResults" class="quiet small-btn hide" type="button">結果をさらに100件表示</button></section>
+<section id="multiReport" class="section hide" aria-label="単語別の解析結果"><div class="compact-label"><label>単語別の結果</label><button id="copyAllWords" class="outline small-btn" type="button" disabled>検証結果を一括コピー</button><button id="retryFailed" class="quiet small-btn hide" type="button">失敗分だけ再実行</button><button id="copyErrors" class="quiet small-btn hide" type="button">失敗理由をコピー</button></div><div id="copySummaryInfo" class="small">全体・話者・加工・音響比較・詳細・失敗を固定順で一括コピーします。</div><details id="fullCopyDetails" class="advanced-details"><summary>長い詳細結果をコピーする（任意）</summary><button id="copyGroupWords" class="quiet small-btn" type="button" disabled>話者別要約をコピー</button><button id="copyFullWords" class="quiet small-btn" type="button" disabled>全条件の詳細をコピー</button><div class="small">話者別要約は約3,000文字ずつ分割。全条件の詳細はさらに長文です。通常は「検証結果を一括コピー」を使ってください。</div></details><div id="multiStatus" class="small"></div><div class="actions"><button id="waveBatch" class="quiet small-btn" type="button" disabled>波形比較を異なる6単語で実験</button><button id="copyWave" class="outline small-btn" type="button" disabled>波形比較結果をコピー</button></div><div id="waveBatchInfo" class="small">異なる単語を優先。候補音声の合成を最大2件並列で先読みし、同じ候補は再利用します。単独子音の補完仮説は別集計。</div><div id="errorSummary" class="status error" aria-live="polite"></div><details id="crossVoiceDetails"><summary>話者・解析条件の比較まとめ</summary><div id="crossVoiceSummary"></div></details><div id="multiResults" class="multi-list"></div><button id="moreResults" class="quiet small-btn hide" type="button">結果をさらに100件表示</button></section>
 <section id="report" class="section hide">
 <div class="compact-label"><label id="currentWordLabel">AIの聞き取り（音声のみ）</label><span id="currentModeLabel" class="small">7パターン比較</span></div>
 <div id="asrText" class="result">解析中…</div><div id="stabilityNote"></div><div id="basis" class="candidate" aria-live="polite"></div><div id="vowelNote" class="vowel-note hide"></div><div id="durationNote" class="vowel-note hide"></div>
@@ -635,6 +635,9 @@ function signalVariants(signal,limit=7){
   for(let i=0;i<n;i++)out[i]=Math.max(-1,Math.min(1,out[i]*gain));
   return out;
  };
+ const cut=(ms,end=false)=>{const k=Math.min(n-1,Math.round(ms*16));return end?signal.slice(0,n-k):signal.slice(k)};
+ const fade=ms=>Float32Array.from(signal,(v,i)=>v*Math.min(1,i/(ms*16)));
+ const localReverse=ms=>{const out=signal.slice(),k=ms*16;for(let i=0;i<n;i+=k)out.subarray(i,Math.min(n,i+k)).reverse();return out};
  const builders=[
   ['通常',()=>signal],
   ['低域除去120Hz',()=>filtered('high',120)],
@@ -643,6 +646,13 @@ function signalVariants(signal,limit=7){
   ['先頭強調',boostStart],
   ['高域強調',preemphasis],
   ['高域除去2.6kHz',()=>filtered('low',2600)],
+  ...[.8,1.2].map(v=>[v+'倍速',()=>resampleSpeed(v)]),
+  ...[80,200].map(v=>['低域除去'+v+'Hz',()=>filtered('high',v)]),
+  ...[4000,6000].map(v=>['高域除去'+v+'Hz',()=>filtered('low',v)]),
+  ...[10,20,50,100].map(v=>['語頭カット'+v+'ms',()=>cut(v)]),
+  ...[20,50].map(v=>['語尾カット'+v+'ms',()=>cut(v,true)]),
+  ...[10,30,50].map(v=>['フェードイン'+v+'ms',()=>fade(v)]),
+  ...[10,20,40,80].map(v=>['部分再逆転'+v+'ms',()=>localReverse(v)]),
  ];
  return builders.slice(0,limit).map(([name,build])=>({name,audio:build()}));
 }
@@ -742,9 +752,9 @@ async function recognize(mode="full"){
  const recognizer=await getPhonemeRecognizer();
  const trimmed=trimQuiet(mono16(reverseBuffer));
  const quick=mode===true||mode==='quick',adaptive=mode==='adaptive';
- const variants=signalVariants(trimmed,quick?1:adaptive?3:7);
+ const variants=signalVariants(trimmed,quick?1:adaptive?3:mode==='extended'?Infinity:7);
  let baseline=null;
- for(let i=0;i<7;i++){
+ for(let i=0;i<(mode==='extended'?variants.length:7);i++){
   if(i>=variants.length){
    if(!adaptive||i!==3)break;
    const firstThree=batchData.slice(0,3);
@@ -775,7 +785,7 @@ async function recognize(mode="full"){
  }
  if(!baseline){$('asrText').textContent='認識できませんでした';$('copyBatch').disabled=false;throw Error('すべてのパターンで音素認識に失敗しました')}
  const acoustic=analyzeFirstVowel(reverseBuffer);
- const consensus=consensusFromAudio(batchData,baseline);
+ const consensus=consensusFromAudio(batchData.slice(0,7),baseline);
  const estimate=estimateAudioOnly(consensus,acoustic,baseline);
  rawAiResult=baseline.kana;
  aiResult=estimate.kana;
@@ -1008,7 +1018,7 @@ function showWordResult(index){
  if(multiRunning||busy)return;
  const r=wordResults[index];if(!r)return;
  selectedWordIndex=index;wordAtRun=r.word;
- $('currentWordLabel').textContent=r.word+' ／ '+(r.speakerName||'音声ファイル')+' ／ '+(r.presetName||'標準')+'：AIの聞き取り';$('currentModeLabel').textContent=r.depth==='quick'?'通常のみ':'7パターン比較';
+ $('currentWordLabel').textContent=r.word+' ／ '+(r.speakerName||'音声ファイル')+' ／ '+(r.presetName||'標準')+'：AIの聞き取り';$('currentModeLabel').textContent=r.depth==='quick'?'通常のみ':r.depth==='extended'?'拡張検証':'基本条件比較';
  if(r.error){$('report').classList.add('hide');$('media').classList.add('hide');$('wavePanel').classList.add('hide');status(r.word+'：'+r.error,'error');renderWordResults();return}
  sourceBuffer=r.source;reverseBuffer=r.reversed;aiResult=r.ai;rawAiResult=r.raw;
  batchData=r.details.map(x=>({...x}));
@@ -1069,10 +1079,10 @@ function compactResultLines(){
 }
 function compactChunks(){
  const lines=compactResultLines();
- const header='【逆再生実験・要約 ver.4.5】\n'+timingSummary()+'\n'+
+ const header='【逆再生実験・要約 ver.4.6】\n'+timingSummary()+'\n'+
   '全'+wordResults.length+'件 / '+lines.length+'単語・発音グループ\n'+
   '話者略称：ず=ずんだもん、め=四国めたん、青=青山龍星\n'+
-  '表記：話者=AI統合推定[音声認識条件の一致/有効条件数（最大7）]、参考=逆ローマ字。先頭母音の音響推定は別。多数決・一致数は正解率ではありません。\n';
+  '表記：話者=AI統合推定[音声認識条件の一致/有効条件数（実行条件数）]、参考=逆ローマ字。先頭母音の音響推定は別。多数決・一致数は正解率ではありません。\n';
  // 一つのメッセージが長くなりすぎないよう、単語・発音グループ単位で分割。
  const maxChars=3200,parts=[];let current='';
  for(const line of lines){
@@ -1111,7 +1121,7 @@ function overviewText(){
   words.get(first.word).push(label+'='+value);
  }
  const lines=[
-  '【逆再生実験・全体要約 ver.4.5】',timingSummary(),
+  '【逆再生実験・全体要約 ver.4.6】',timingSummary(),
   '実験：'+wordResults.length+'件 / '+groups.size+'発音グループ / '+words.size+'単語',
   '推定が「は・ひ・ふ・へ・ほ」で始まる件数：'+hStart+'/'+validCases.length+'件（誤認と断定できません）',
   '【話者の推定一致傾向（有効話者数/最多一致数）】',
@@ -1129,13 +1139,13 @@ function updateSummaryCopyButton(){
  const btn=$('copyAllWords'),groupBtn=$('copyGroupWords'),full=$('copyFullWords');
  btn.disabled=groupBtn.disabled=full.disabled=multiRunning||!wordResults.length;
  if(multiRunning||!wordResults.length){
-  btn.textContent='全体要約をコピー';groupBtn.textContent='話者別要約をコピー';
+  btn.textContent='検証結果を一括コピー';groupBtn.textContent='話者別要約をコピー';
   $('copySummaryInfo').textContent='全体傾向を1回でコピーできます。話者別要約は任意で分割コピーできます。';return;
  }
  const chunks=compactChunks();summaryPartIndex=Math.min(summaryPartIndex,chunks.length-1);
- btn.textContent='全体要約をコピー';
+ btn.textContent='検証結果を一括コピー';
  groupBtn.textContent=chunks.length>1?'話者別要約をコピー（'+(summaryPartIndex+1)+'/'+chunks.length+'）':'話者別要約をコピー';
- $('copySummaryInfo').textContent='全体要約 '+overviewText().length.toLocaleString('ja-JP')+'文字（1回でコピー） ／ 話者別要約 '+chunks.length+'分割';
+ $('copySummaryInfo').textContent='一括コピー：全体・話者・加工・音響比較・詳細・失敗（長文）';
 }
 function allWordsText(){
 
@@ -1153,10 +1163,29 @@ function allWordsText(){
   ])
  ].join('\n')).join('\n\n');
 }
+$('phoneticSet').addEventListener('click',()=>{ $('autoWords').checked=false;$('word').value='あい、あお、かき、たこ、きつね、すし、はし、まめ、なみ、かぎ、だいず、ぱぱ、こーひー、きって、みかん、きゃく、ぬけも、らへち';showTextReference();updateSpeakerCount();});
 $('moreResults').addEventListener('click',()=>{visibleResultCount+=100;renderWordResults()});
+function unifiedReport(){
+ const valid=wordResults.filter(r=>!r.error), stats=new Map(), speakers=new Map();
+ for(const r of valid){
+  const ds=recognitionDetails(r), base=ds.find(d=>d.name==='通常');
+  const sp=speakers.get(r.speakerName)||{n:0,h:0};sp.n++;sp.h+=Number(/^[はひふへほ]/.test(normalizeHeard(r.ai)));speakers.set(r.speakerName,sp);
+  for(const d of r.details||[]){if(d.name==='先頭母音の音響推定')continue;
+   const a=stats.get(d.name)||{n:0,ok:0,h:0,same:0,paired:0};a.n++;
+   if(!d.error&&d.kana){a.ok++;a.h+=Number(/^[はひふへほ]/.test(normalizeHeard(d.kana)));if(base){a.paired++;a.same+=Number(normalizeHeard(d.kana)===normalizeHeard(base.kana))}}stats.set(d.name,a);
+  }
+ }
+ return [overviewText().replace('個々の話者の結果は「話者別要約」をコピーしてください。','詳細は以下に記載。'),
+ '【話者別集計】',...[...speakers].map(([k,a])=>k+'：成功 '+a.n+'／は行 '+a.h+'/'+a.n),
+ '【話者別詳細】',...compactResultLines(),
+ '【加工方法別集計】無加工との一致は正答率ではない。未実行条件は分母に含めない。拡張条件は統合推定の投票に追加しない。',
+ ...[...stats].map(([k,a])=>k+'：認識 '+a.ok+'/'+a.n+'／通常一致 '+a.same+'/'+a.paired+'／は行 '+a.h+'/'+a.ok),
+ '【音響比較】',...(waveResults().length?waveReportParts():['未実施']),
+ '【全詳細】',allWordsText(),'【失敗診断】',errorReport()].join('\n');
+}
 $('copyAllWords').addEventListener('click',async()=>{
- const ok=await copyText(overviewText());
- status(ok?'全体要約をコピーしました（1回分）':'コピーできませんでした',ok?'success':'error');
+ const ok=await copyText(unifiedReport());
+ status(ok?'検証結果を一括コピーしました（1回分）':'コピーできませんでした',ok?'success':'error');
 });
 $('copyGroupWords').addEventListener('click',async()=>{
  const chunks=compactChunks(),index=Math.min(summaryPartIndex,chunks.length-1);
@@ -1292,7 +1321,7 @@ $('start').addEventListener('click',async()=>{
 function errorReport(){
  const failed=wordResults.map((r,i)=>({r,i})).filter(x=>x.r.error);
  const counts=new Map();for(const {r} of failed)counts.set(r.error,(counts.get(r.error)||0)+1);
- return ['【逆再生実験・失敗診断 ver.4.5】',timingSummary(),
+ return ['【逆再生実験・失敗診断 ver.4.6】',timingSummary(),
   '失敗 '+failed.length+'/'+wordResults.length+'件',
   ...[...counts].map(([reason,count])=>count+'件：'+reason),
   '【失敗した対象（最大20件）】',
@@ -1369,7 +1398,7 @@ $('retryFailed').addEventListener('click',async()=>{
 $('copyAi').addEventListener('click',async()=>{const ok=await copyText(aiResult);status(ok?'推定結果をコピーしました':'コピーできませんでした',ok?'success':'error')});
 $('copyBatch').addEventListener('click',async()=>{const ok=await copyText(batchText());status(ok?'全結果をコピーしました':'コピーできませんでした',ok?'success':'error')});
 
-// ver.4.5: acoustic-only validation of text-derived reverse reading.
+// ver.4.6: acoustic-only validation of text-derived reverse reading.
 // Compare the physically reversed original audio with forward TTS of (a) text-reverse and (b) AI output.
 // The text candidate is never used as a correct label or to modify AI output.
 function waveRmsSeries(buffer,points=120){
@@ -1483,7 +1512,7 @@ function waveReportParts(){
   else if(Math.abs(w.reference-w.ai)<.01)counts.tie++;
   else if(w.reference<w.ai)counts.ref++;else counts.ai++;
  }
- const header='【文字逆読み vs AI 音響比較 ver.4.5】\n'+timingSummary()+'\n'+
+ const header='【文字逆読み vs AI 音響比較 ver.4.6】\n'+timingSummary()+'\n'+
   '比較 '+results.length+'件｜直近の波形比較処理時間 '+(waveLastElapsedMs===null?'未計測':formatElapsed(waveLastElapsedMs))+'｜文字候補が近い '+counts.ref+' / AI候補が近い '+counts.ai+' / ほぼ同距離 '+counts.tie+' / 補完仮説の暫定比較 '+counts.approx+' / 比較不可 '+counts.unavailable+'\n'+
   '方法：逆再生音声と同一話者が普通に読んだ候補音声を、時間伸縮を許すDTWで比較（対数周波数特徴12周波数点＋音量）。数値は小さいほど近い相対距離であり、正解率・確率ではありません。\n'+
   '注意：元の逆再生音声と合成音声は生成過程が違うため、距離が小さい候補が人の耳で正解とは限りません。単独子音の補完仮説は2通りのうち最小距離を使うため、通常の比較とは別集計です。\n';
@@ -1601,7 +1630,7 @@ $('copyWave').addEventListener('click',async()=>{
 });
 $('waveCopySingle').addEventListener('click',async()=>{
  const r=wordResults[selectedWordIndex];if(!r?.waveCompare)return;
- const ok=await copyText('【波形比較 ver.4.5】\n'+waveSummaryLine(r));
+ const ok=await copyText('【波形比較 ver.4.6】\n'+waveSummaryLine(r));
  $('waveStatus').textContent=ok?'この比較結果をコピーしました':'コピーに失敗しました';
 });
 
