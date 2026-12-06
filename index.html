@@ -120,7 +120,7 @@ body.lab-done #copyAllWords{background:#f4f4f5;color:#202124;border-color:#f4f4f
 </style>
 </head>
 <body><main>
-<div class="page-header"><h1>逆再生音声 実験室</h1><span class="version" aria-label="バージョン">ver.6.9</span></div>
+<div class="page-header"><h1>逆再生音声 実験室</h1><span class="version" aria-label="バージョン">ver.7.0</span></div>
 <div class="group"><div class="small">固定6語 × 3話者 × 標準発音 ／ 全7条件＋自動音響比較（最大2音声）</div><div hidden inert><label for="word">読み上げる言葉（「、」で複数指定）</label><input id="word" type="text" value="" autocomplete="off" spellcheck="false" placeholder="例：あめ、いす、アイス"><div id="textReverse" class="transform" aria-live="polite"></div>
 <button id="phoneticSet" class="quiet small-btn" type="button">音韻別の固定検証語を設定</button><div class="random-controls"><label class="auto-choice"><input type="checkbox" id="autoWords"> 毎回10語を自動で選ぶ（任意）</label><button id="shuffleWords" class="quiet small-btn" type="button">10語を入れ替え</button></div>
 <div class="small" id="randomInfo">音の種類が偏らない10語を自動選択。3話者・標準発音が初期設定。発音比較は任意で追加できます。結果は端末に保存しません。</div>
@@ -362,7 +362,7 @@ $('autoWords').addEventListener('change',()=>{
  else{$('randomInfo').textContent='手入力モード：入力した単語で実験します';nextRunNeedsNewWords=false}
 });
 for(const e of document.querySelectorAll('input[name="speakerChoice"],input[name="pronunciationPreset"]'))e.addEventListener('change',updateSpeakerCount);
-$('word').value='いき、きい、いし、しい、いみ、みい';showTextReference();updateSpeakerCount();
+$('word').value='うく、くう、うす、すう、うむ、むう';showTextReference();updateSpeakerCount();
 
 function status(msg,kind=''){$('status').textContent=msg;$('status').className='status '+kind}
 function setBusy(v){busy=v;for(const id of ['start'])$(id).disabled=v;if(v)$('copyBatch').disabled=true;else $('copyBatch').disabled=!batchData.length}
@@ -1095,7 +1095,7 @@ function compactResultLines(){
 }
 function compactChunks(){
  const lines=compactResultLines();
- const header='【逆再生実験・要約 ver.6.9】\n'+timingSummary()+'\n'+
+ const header='【逆再生実験・要約 ver.7.0】\n'+timingSummary()+'\n'+
   '全'+wordResults.length+'件 / '+lines.length+'単語・発音グループ\n'+
   '話者略称：ず=ずんだもん、め=四国めたん、青=青山龍星\n'+
   '表記：話者=AI統合推定[音声認識条件の一致/有効条件数（実行条件数）]、参考=逆ローマ字。先頭母音の音響推定は別。多数決・一致数は正解率ではありません。\n';
@@ -1137,7 +1137,7 @@ function overviewText(){
   words.get(first.word).push(label+'='+value);
  }
  const lines=[
-  '【逆再生実験・全体要約 ver.6.9】',timingSummary(),
+  '【逆再生実験・全体要約 ver.7.0】',timingSummary(),
   '実験：'+wordResults.length+'件 / '+groups.size+'発音グループ / '+words.size+'単語',
   '推定が「は・ひ・ふ・へ・ほ」で始まる件数：'+hStart+'/'+validCases.length+'件（誤認と断定できません）',
   '【話者の推定一致傾向（有効話者数/最多一致数）】',
@@ -1182,23 +1182,13 @@ function allWordsText(){
 $('phoneticSet').addEventListener('click',()=>{ $('autoWords').checked=false;$('word').value='あい、あお、かき、たこ、きつね、すし、はし、まめ、なみ、かぎ、だいず、ぱぱ、こーひー、きって、みかん、きゃく、ぬけも、らへち';showTextReference();updateSpeakerCount();});
 $('moreResults').addEventListener('click',()=>{visibleResultCount+=100;renderWordResults()});
 function unifiedReport(){
- const valid=wordResults.filter(r=>!r.error), stats=new Map(), speakers=new Map();
- for(const r of valid){
-  const ds=recognitionDetails(r), base=ds.find(d=>d.name==='通常');
-  const sp=speakers.get(r.speakerName)||{n:0,h:0};sp.n++;sp.h+=Number(/^[はひふへほ]/.test(normalizeHeard(r.ai)));speakers.set(r.speakerName,sp);
-  for(const d of r.details||[]){if(d.name==='先頭母音の音響推定'||d.name==='境界診断')continue;
-   const a=stats.get(d.name)||{n:0,ok:0,h:0,same:0,paired:0};a.n++;
-   if(!d.error&&d.kana){a.ok++;a.h+=Number(/^[はひふへほ]/.test(normalizeHeard(d.kana)));if(base&&!base.error&&base.kana){a.paired++;a.same+=Number(normalizeHeard(d.kana)===normalizeHeard(base.kana))}}stats.set(d.name,a);
-  }
- }
- return [overviewText().replace('個々の話者の結果は一括コピーに含まれます。','詳細は以下に記載。'),
- '【解析モード】'+[...new Set(valid.map(r=>r.depth))].join(' / '),
- '【話者別集計】',...[...speakers].map(([k,a])=>k+'：成功 '+a.n+'／は行 '+a.h+'/'+a.n),
- '【話者別詳細】',...compactResultLines(),
- '【加工方法別集計】無加工との一致は正答率ではない。未実行条件は分母に含めない。拡張条件は統合推定の投票に追加しない。',
- ...[...stats].map(([k,a])=>k+'：認識 '+a.ok+'/'+a.n+'／通常一致 '+a.same+'/'+a.paired+'／は行 '+a.h+'/'+a.ok),
- '【統合推定が個別条件に存在しない音声】',...valid.filter(r=>recognitionDetails(r).length&&!recognitionDetails(r).some(d=>normalizeHeard(d.kana)===normalizeHeard(r.ai))).map(r=>r.word+' / '+r.speakerName+'：'+r.ai), '【音響比較】',...(waveResults().length?waveReportParts():['未実施']),
- forwardControlReport(), '【境界・デコーダ診断：greedyと広域beam上位12候補（整形あり）・投票対象外】',...valid.map(r=>{const d=r.details?.find(x=>x.name==='境界診断');return r.word+' / '+r.speakerName+'：'+(d?Math.round(d.rawMs)+'→'+Math.round(d.trimMs)+'ms｜'+d.boundary.map(x=>x.name+'・greedy='+(x.error?'失敗 '+x.error:x.kana||'認識なし')+'（'+(x.raw||'')+'）／beam='+((x.beam||[]).join(',')||'なし')).join(' | '):'未実施')}), '【加工別の個別結果（固定順）】',...valid.map(r=>r.word+' / '+r.speakerName+' / '+r.presetName+'：'+(r.details||[]).filter(d=>!['境界診断','先頭母音の音響推定'].includes(d.name)).map(d=>d.name+'='+ (d.error?'失敗 '+d.error:d.kana||'認識なし')).join(' | ')),'【失敗診断】',errorReport()].join('\n');
+ const rows=wordResults, words=[...new Set(rows.map(r=>r.word))], speakers=[...new Set(rows.map(r=>r.speakerName))];
+ const conditions=[...new Set(rows.flatMap(r=>(r.details||[]).filter(d=>!['境界診断','先頭母音の音響推定'].includes(d.name)).map(d=>d.name)))];
+ const n=v=>Number.isFinite(v)?Math.round(v*1000):null;
+ const lines=rows.map(r=>{const d=r.details?.find(x=>x.name==='境界診断');return [words.indexOf(r.word),speakers.indexOf(r.speakerName),r.ai||'',conditions.map(k=>{const x=r.details?.find(d=>d.name===k);return !x?null:x.error?'!'+x.error:x.kana||''}),d?[Math.round(d.rawMs),Math.round(d.trimMs),d.boundary.map(x=>[x.raw,x.kana,x.beam,x.error])]:null,r.error||null]});
+ const wave=waveResults().map(r=>{const w=r.waveCompare;return [words.indexOf(r.word),speakers.indexOf(r.speakerName),w.aiText,w.referenceText,w.ranked?.map(x=>[x.text,n(x.score),n(x.ratio),x.votes,Object.values(x.mel||{}).map(n)]),w.refVariants?.map(x=>[x.text,n(x.score),Object.values(x.mel||{}).map(n)]),w.refError,w.aiError,w.otherCandidates?.filter(x=>x.error).map(x=>[x.text,x.error]),w.experimental]});
+ const first=waveResults().map(r=>r.waveCompare.ranked?.find(x=>x.mel)?.mel).find(Boolean)||{};
+ return 'RSL7.0 distances x1000; rows=w,s,AI,conditions,[rawms,trimms,[phonemes,greedy,beam,error]],error; wave=w,s,AI,ref,[text,raw,ratio,votes,metrics],[ref,raw,metrics],errors,rerank\n'+JSON.stringify({time:timingSummary(),words,speakers,conditions,rows:lines,metrics:Object.keys(first),wave,perf:wavePerf,control:forwardControlReport()});
 }
 $('copyAllWords').addEventListener('click',async()=>{
  if(waveBusy||multiRunning)return;
@@ -1346,7 +1336,7 @@ $('start').addEventListener('click',async()=>{
 function errorReport(){
  const failed=wordResults.map((r,i)=>({r,i})).filter(x=>x.r.error);
  const counts=new Map();for(const {r} of failed)counts.set(r.error,(counts.get(r.error)||0)+1);
- return ['【逆再生実験・失敗診断 ver.6.9】',timingSummary(),
+ return ['【逆再生実験・失敗診断 ver.7.0】',timingSummary(),
   '失敗 '+failed.length+'/'+wordResults.length+'件',
   ...[...counts].map(([reason,count])=>count+'件：'+reason),
   '【失敗した対象（最大20件）】',
@@ -1423,7 +1413,7 @@ $('retryFailed').addEventListener('click',async()=>{
 $('copyAi').addEventListener('click',async()=>{const ok=await copyText(aiResult);status(ok?'推定結果をコピーしました':'コピーできませんでした',ok?'success':'error')});
 $('copyBatch').addEventListener('click',async()=>{const ok=await copyText(batchText());status(ok?'全結果をコピーしました':'コピーできませんでした',ok?'success':'error')});
 
-// ver.6.9: acoustic-only validation of text-derived reverse reading.
+// ver.7.0: acoustic-only validation of text-derived reverse reading.
 // Compare the physically reversed original audio with forward TTS of (a) text-reverse and (b) AI output.
 // The text candidate is never used as a correct label or to modify AI output.
 function waveRmsSeries(buffer,points=120){
@@ -1498,7 +1488,7 @@ function melVariants(buffer){
  // Separate low/mid spectral envelope and high-frequency consonant cues.
  const vowel=dense.map(f=>f.slice(0,16));
  const consonant=dense.map(f=>f.slice(16));
- return {dense,wide,cep,vowel,consonant,position:temporalMel(dense),transition:transitionMel(dense),edge:edgeMel(dense),delta:dense.map((f,i)=>[...f,...delta[i].map(v=>v*2)]),accel:dense.map((f,i)=>[...f,...delta[i].map(v=>v*2),...delta2[i].map(v=>v*4)]),cepDelta};
+ return {dense,wide,cep,vowel,consonant,highTransition:transitionMel(consonant),highEdge:edgeMel(consonant),edgeTransition:edgeMel(transitionMel(dense)),position:temporalMel(dense),transition:transitionMel(dense),edge:edgeMel(dense),delta:dense.map((f,i)=>[...f,...delta[i].map(v=>v*2)]),accel:dense.map((f,i)=>[...f,...delta[i].map(v=>v*2),...delta2[i].map(v=>v*4)]),cepDelta};
 }
 // Frequency-axis shift diagnostic, symmetric in the two recordings.
 function shiftedMel(f,shift){return f.map(row=>row.map((v,k)=>{const x=Math.max(0,Math.min(row.length-1,k+shift)),i=Math.floor(x);return row[i]+(row[Math.min(i+1,row.length-1)]-row[i])*(x-i)}))}
@@ -1508,17 +1498,17 @@ function forwardControlReport(){
  const t=performance.now();const data=wordResults.filter(r=>!r.error&&r.source).map(r=>({r,f:waveFeatures(r.source)})).filter(x=>x.f.length);
  for(const x of data){x.center=controlNormalize(x.f);x.norm=controlNormalize(x.f,true);Object.assign(x,melVariants(x.r.source))}
  const active=f=>Math.max(1,f.filter(x=>x[x.length-1]>.45).length);
- const keys=['raw','corrected','center','norm','centerNoEnergy','dense','wide','cep','delta','accel','cepDelta','banded','warped','fusion','vowel','consonant','split','position','transition','edge'];const counts=Object.fromEntries(keys.map(k=>[k,0]));
+ const keys=['raw','corrected','center','norm','centerNoEnergy','dense','wide','cep','delta','accel','cepDelta','banded','warped','fusion','vowel','consonant','split','position','transition','edge','highTransition','highEdge','edgeTransition'];const counts=Object.fromEntries(keys.map(k=>[k,0]));
  let total=0;const lines=[];
  for(const a of data){
-  const candidates=data.filter(b=>b.r.speakerId!==a.r.speakerId).map(b=>{const raw=waveDtw(a.f,b.f);return {word:b.r.word,speaker:b.r.speakerName,raw,corrected:raw+.15*Math.abs(Math.log(active(b.f)/active(a.f))),center:waveDtw(a.center,b.center),norm:waveDtw(a.norm,b.norm),position:waveDtw(a.position,b.position),transition:waveDtw(a.transition,b.transition),edge:waveDtw(a.edge,b.edge),vowel:waveDtw(a.vowel,b.vowel),consonant:waveDtw(a.consonant,b.consonant),split:.65*waveDtw(a.vowel,b.vowel)+.35*waveDtw(a.consonant,b.consonant),dense:waveDtw(a.dense,b.dense),wide:waveDtw(a.wide,b.wide),cep:waveDtw(a.cep,b.cep),delta:waveDtw(a.delta,b.delta),accel:waveDtw(a.accel,b.accel),cepDelta:waveDtw(a.cepDelta,b.cepDelta),banded:waveDtw(a.dense,b.dense,.20),warped:warpedMel(a.dense,b.dense),centerNoEnergy:waveDtw(a.center.map(x=>x.slice(0,-1)),b.center.map(x=>x.slice(0,-1)))}}).filter(b=>Number.isFinite(b.raw));
+  const candidates=data.filter(b=>b.r.speakerId!==a.r.speakerId).map(b=>{const raw=waveDtw(a.f,b.f);return {word:b.r.word,speaker:b.r.speakerName,raw,corrected:raw+.15*Math.abs(Math.log(active(b.f)/active(a.f))),center:waveDtw(a.center,b.center),norm:waveDtw(a.norm,b.norm),highTransition:waveDtw(a.highTransition,b.highTransition),highEdge:waveDtw(a.highEdge,b.highEdge),edgeTransition:waveDtw(a.edgeTransition,b.edgeTransition),position:waveDtw(a.position,b.position),transition:waveDtw(a.transition,b.transition),edge:waveDtw(a.edge,b.edge),vowel:waveDtw(a.vowel,b.vowel),consonant:waveDtw(a.consonant,b.consonant),split:.65*waveDtw(a.vowel,b.vowel)+.35*waveDtw(a.consonant,b.consonant),dense:waveDtw(a.dense,b.dense),wide:waveDtw(a.wide,b.wide),cep:waveDtw(a.cep,b.cep),delta:waveDtw(a.delta,b.delta),accel:waveDtw(a.accel,b.accel),cepDelta:waveDtw(a.cepDelta,b.cepDelta),banded:waveDtw(a.dense,b.dense,.20),warped:warpedMel(a.dense,b.dense),centerNoEnergy:waveDtw(a.center.map(x=>x.slice(0,-1)),b.center.map(x=>x.slice(0,-1)))}}).filter(b=>Number.isFinite(b.raw));
   if(!candidates.some(b=>b.word===a.r.word)||!candidates.some(b=>b.word!==a.r.word))continue;
   for(const x of rankFusion(candidates,(r,k)=>r[k],['dense','cep','delta','warped']))x.row.fusion=x.rank;
-  total++;const results=keys.map(k=>{const best=[...candidates].sort((x,y)=>x[k]-y[k])[0];counts[k]+=Number(best.word===a.r.word);return best.word+'（'+best.speaker+'） '+best[k].toFixed(3)});
-  lines.push(a.r.word+' / '+a.r.speakerName+'｜'+results.join(' / '));
+  total++;const results=keys.map(k=>{const best=[...candidates].sort((x,y)=>x[k]-y[k])[0];counts[k]+=Number(best.word===a.r.word);return [best.word,best.speaker,Math.round(best[k]*1000)]});
+  lines.push([a.r.word,a.r.speakerName,results.map(x=>[data.findIndex(d=>d.r.word===x[0]&&d.r.speakerName===x[1]),x[2]])]);
  }
  const labels=['従来','時間補正','平均除去','平均・分散正規化','平均除去・音量なし','26帯域メルスペクトル','40帯域メル','MFCC12（C0除外）','メル＋時間差分','メル＋一次・二次差分','MFCC＋時間差分','メル＋DTW帯域制限20%','メル周波数軸シフト','4方式平均順位','低中域（母音手掛かり）','高域（子音手掛かり）','低中域・高域の独立DTW統合','時間位置付きメル','時間変化強調メル','両端重み付きメル'];
- return ['【通常音声の対照検証：逆再生とは独立】','追加APIなし。別話者の全単語との最近傍一致数：'+keys.map((k,i)=>labels[i]+' '+counts[k]+'/'+total).join(' / '),'比較処理 '+((performance.now()-t)/1000).toFixed(2)+'秒。個別結果は上記20方式の固定順。','通常音声の識別指標であり、逆再生の正答率ではない。正規化は診断のみで逆再生の順位には未適用。',...lines].join('\n');
+ return {keys,total,counts:keys.map(k=>counts[k]),ms:Math.round(performance.now()-t),ids:data.map(x=>[x.r.word,x.r.speakerName]),nearest:lines.map(x=>x[2])};
 }
 function waveScore(a,buffer){const t=performance.now();try{return waveDtw(a,waveFeatures(buffer))}finally{wavePerf.compute+=performance.now()-t}}
 function waveDtw(a,b,band=1){
@@ -1597,7 +1587,7 @@ function waveReportParts(){
   else if(Math.abs(w.reference-w.ai)<.01)counts.tie++;
   else if(w.reference<w.ai)counts.ref++;else counts.ai++;
  }
- const header='【文字逆読み vs AI 音響比較 ver.6.9】\n'+timingSummary()+'\n'+
+ const header='【文字逆読み vs AI 音響比較 ver.7.0】\n'+timingSummary()+'\n'+
   '比較 '+results.length+'件｜直近の波形比較処理時間 '+(waveLastElapsedMs===null?'未計測':formatElapsed(waveLastElapsedMs))+'｜文字候補が近い '+counts.ref+' / AI候補が近い '+counts.ai+' / ほぼ同距離 '+counts.tie+' / 補完仮説の暫定比較 '+counts.approx+' / 比較不可 '+counts.unavailable+'\n'+
   '音響比較は統合推定・文字候補・通常認識・最多票候補・音構成の異なるBeam候補（追加合計最大3件）に限定。未比較候補は別記。\n音響比較内訳（並列処理の累積時間・合計は実時間と異なる）：合成 '+wavePerf.calls+'件 / キャッシュ '+wavePerf.hits+'件 / 失敗 '+wavePerf.fail+'件 / キュー '+formatElapsed(wavePerf.queue)+' / API '+formatElapsed(wavePerf.api)+' / デコード '+formatElapsed(wavePerf.decode)+' / 特徴抽出・DTW '+formatElapsed(wavePerf.compute)+'\n'+
   '方法：逆再生音声と同一話者が普通に読んだ候補音声を、時間伸縮を許すDTWで比較（対数周波数特徴12周波数点＋音量）。数値は小さいほど近い相対距離であり、正解率・確率ではありません。\n'+
@@ -1719,7 +1709,7 @@ async function runAutomaticWave(){
  // Prioritize decoder-diagnostic words, one speaker per word.
  const eligible=wordResults.filter(r=>!r.error&&r.reversed&&!r.waveCompare);
  const ranked=eligible.map(r=>{const ds=recognitionDetails(r).map(d=>normalizeHeard(d.kana)).filter(Boolean);const n=ds.filter(x=>x===normalizeHeard(r.ai)).length;return {r,score:ds.length? n/ds.length:0}}).sort((a,b)=>a.score-b.score);
- const priority=['いき/ずんだもん','いし/青山龍星'];ranked.sort((a,b)=>{const rank=x=>{const i=priority.indexOf(x.r.word+'/'+x.r.speakerName);return i<0?priority.length:i};return rank(a)-rank(b)||a.score-b.score});
+ const priority=['うく/ずんだもん','うす/青山龍星'];ranked.sort((a,b)=>{const rank=x=>{const i=priority.indexOf(x.r.word+'/'+x.r.speakerName);return i<0?priority.length:i};return rank(a)-rank(b)||a.score-b.score});
  const rows=[];for(const x of ranked){rows.push(x.r);if(rows.length===2)break;}
  if(!rows.length){$('waveBatchInfo').textContent='未比較の代表単語はありません。個別の結果から再比較できます。';return}
  await runWaveExperiment(rows);
@@ -1733,7 +1723,7 @@ $('copyWave').addEventListener('click',async()=>{
 });
 $('waveCopySingle').addEventListener('click',async()=>{
  const r=wordResults[selectedWordIndex];if(!r?.waveCompare)return;
- const ok=await copyText('【波形比較 ver.6.9】\n'+waveSummaryLine(r));
+ const ok=await copyText('【波形比較 ver.7.0】\n'+waveSummaryLine(r));
  $('waveStatus').textContent=ok?'この比較結果をコピーしました':'コピーに失敗しました';
 });
 
